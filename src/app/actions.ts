@@ -22,6 +22,7 @@ import {
   searchProducts,
   type ShoppingResult,
 } from "@/lib/shopping-search";
+import { MAX_IMAGE_DATA_URL } from "@/lib/image-file";
 import { newId, newInviteCode, parseBRL } from "@/lib/utils";
 
 export type FormState = { error?: string; ok?: boolean } | undefined;
@@ -182,10 +183,29 @@ export async function lookupProduct(
   }
 }
 
+/** Imagem enviada pelo usuário, já reduzida no navegador (ver lib/image-file). */
+const IMAGE_DATA_URL = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
+
+function isHttpsUrl(v: string) {
+  if (v.length > 2000) return false;
+  try {
+    return new URL(v).protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 const itemSchema = z.object({
   title: z.string().trim().min(2, "Informe o nome do presente").max(200),
   url: z.string().trim().url("Link inválido").max(2000).optional().or(z.literal("")),
-  imageUrl: z.string().trim().url().max(2000).optional().or(z.literal("")),
+  imageUrl: z
+    .string()
+    .trim()
+    .max(MAX_IMAGE_DATA_URL, "Imagem grande demais")
+    .refine((v) => v === "" || IMAGE_DATA_URL.test(v) || /^https?:\/\//.test(v), {
+      message: "Link da imagem inválido",
+    })
+    .optional(),
   price: z.string().optional(),
   notes: z.string().trim().max(500).optional(),
 });
@@ -196,13 +216,13 @@ export async function addItem(_: FormState, formData: FormData): Promise<FormSta
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Dados inválidos" };
   const { title, url, imageUrl, price, notes } = parsed.data;
 
-  const safeImage = imageUrl && /^https:\/\//.test(imageUrl) ? imageUrl : null;
   await db.insert(wishlistItem).values({
     id: newId(),
     userId,
     title,
     url: url || null,
-    imageUrl: safeImage,
+    // Links http:// são descartados (conteúdo misto); data URLs já vêm validados
+    imageUrl: imageUrl && (IMAGE_DATA_URL.test(imageUrl) || isHttpsUrl(imageUrl)) ? imageUrl : null,
     priceCents: parseBRL(price),
     store: url ? detectStore(url) : null,
     notes: notes || null,

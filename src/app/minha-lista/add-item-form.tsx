@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useActionState, useState, useTransition } from "react";
 import { addItem, lookupProduct, type FormState } from "@/app/actions";
+import { ImagePicker } from "./image-picker";
 
 const EMPTY = { url: "", title: "", imageUrl: "", price: "", notes: "" };
 export type ItemFields = typeof EMPTY;
@@ -86,13 +87,10 @@ export function AddItemForm({
         {lookupMsg && <p className="mt-1 text-xs text-gold">{lookupMsg}</p>}
       </div>
 
-      {fields.imageUrl && (
-        <div className="flex h-32 items-center justify-center rounded-xl bg-white p-2">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={fields.imageUrl} alt="" className="max-h-full object-contain" referrerPolicy="no-referrer" />
-        </div>
-      )}
-      <input type="hidden" name="imageUrl" value={fields.imageUrl} />
+      <ImagePicker
+        value={fields.imageUrl}
+        onChange={(imageUrl) => setFields((f) => ({ ...f, imageUrl }))}
+      />
 
       <div>
         <label className="label" htmlFor="title">Nome do presente</label>
