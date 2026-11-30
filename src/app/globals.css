@@ -1,26 +1,83 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --background: #fbf7f2;
+  --surface: #ffffff;
+  --surface-2: #f4ede4;
+  --foreground: #1f1a17;
+  --muted: #6f655d;
+  --border: #e7ddd2;
+  --primary: #b4232c;
+  --primary-hover: #951b23;
+  --primary-fg: #ffffff;
+  --accent: #1f6f4a;
+  --accent-soft: #e3f1e9;
+  --gold: #c9971c;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #14110f;
+    --surface: #1d1916;
+    --surface-2: #26211d;
+    --foreground: #f3ece5;
+    --muted: #a99d92;
+    --border: #352e28;
+    --primary: #e0474f;
+    --primary-hover: #ec6168;
+    --primary-fg: #ffffff;
+    --accent: #4fbf89;
+    --accent-soft: #1b3127;
+    --gold: #e2b43f;
   }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-fg: var(--primary-fg);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-gold: var(--gold);
+  --font-sans: var(--font-geist-sans);
+  --font-display: var(--font-display);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+@utility btn-primary {
+  @apply btn bg-primary text-primary-fg hover:bg-primary-hover;
+}
+
+@utility btn-secondary {
+  @apply btn border border-border bg-surface text-foreground hover:bg-surface-2;
+}
+
+@utility btn-ghost {
+  @apply btn text-muted hover:bg-surface-2 hover:text-foreground;
+}
+
+@utility card {
+  @apply rounded-2xl border border-border bg-surface p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)];
+}
+
+@utility input {
+  @apply w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm outline-none transition placeholder:text-muted/70 focus:border-primary focus:ring-2 focus:ring-primary/20;
+}
+
+@utility label {
+  @apply mb-1.5 block text-sm font-medium;
 }
