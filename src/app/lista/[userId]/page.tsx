@@ -28,7 +28,7 @@ async function OtherList({ params }: { params: Promise<{ userId: string }> }) {
   if (!owner || !items) notFound();
 
   const first = owner.name.split(" ")[0];
-  const bought = items.filter((i) => i.purchasedBy).length;
+  const bought = items.filter((i) => i.purchase).length;
 
   return (
     <div className="space-y-6">
@@ -51,19 +51,19 @@ async function OtherList({ params }: { params: Promise<{ userId: string }> }) {
       ) : (
         <div className="grid gap-3 md:grid-cols-2">
           {items.map((item) => {
-            const p = item.purchasedBy;
+            const p = item.purchase;
             return (
               <ItemCard
                 key={item.id}
                 item={item}
-                dimmed={Boolean(p && p.id !== viewer.id)}
+                dimmed={Boolean(p && !p.byViewer)}
                 footer={
                   <span className="ml-auto">
                     {!p ? (
                       <ActionButton action={markPurchased.bind(null, item.id)} className="btn-secondary px-3 py-1 text-xs">
                         Marcar como comprado
                       </ActionButton>
-                    ) : p.id === viewer.id ? (
+                    ) : p.byViewer ? (
                       <span className="flex items-center gap-2">
                         <span className="rounded-full bg-accent-soft px-2 py-1 text-xs font-semibold text-accent">✓ Você comprou</span>
                         <ActionButton action={unmarkPurchased.bind(null, item.id)} className="btn-ghost px-2 py-1 text-xs">
@@ -72,7 +72,7 @@ async function OtherList({ params }: { params: Promise<{ userId: string }> }) {
                       </span>
                     ) : (
                       <span className="rounded-full bg-surface-2 px-2 py-1 text-xs font-semibold text-muted">
-                        ✓ Comprado por {p.name.split(" ")[0]}
+                        ✓ Já comprado por alguém
                       </span>
                     )}
                   </span>

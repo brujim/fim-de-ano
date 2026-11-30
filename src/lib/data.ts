@@ -100,8 +100,11 @@ export async function getUser(userId: string): Promise<PublicUser | null> {
 }
 
 export type ViewerItem = typeof wishlistItem.$inferSelect & {
-  /** Presente só quando quem vê NÃO é o dono da lista. */
-  purchasedBy?: PublicUser | null;
+  /**
+   * Presente só quando quem vê NÃO é o dono da lista. Não expõe quem comprou:
+   * só se foi o próprio viewer (para poder desfazer).
+   */
+  purchase?: { byViewer: boolean } | null;
 };
 
 /**
@@ -122,18 +125,13 @@ export async function getWishlistForViewer(
 
   if (ownerId === viewerId || !items.length) return items;
 
-  const buyer = alias(user, "buyer");
   const purchases = await db
-    .select({
-      itemId: purchase.itemId,
-      buyer: { id: buyer.id, name: buyer.name, image: buyer.image },
-    })
+    .select({ itemId: purchase.itemId, buyerId: purchase.buyerId })
     .from(purchase)
-    .innerJoin(buyer, eq(buyer.id, purchase.buyerId))
     .where(inArray(purchase.itemId, items.map((i) => i.id)));
-  const byItem = new Map(purchases.map((p) => [p.itemId, p.buyer]));
+  const byItem = new Map(purchases.map((p) => [p.itemId, { byViewer: p.buyerId === viewerId }]));
 
-  return items.map((i) => ({ ...i, purchasedBy: byItem.get(i.id) ?? null }));
+  return items.map((i) => ({ ...i, purchase: byItem.get(i.id) ?? null }));
 }
 
 export async function getItem(itemId: string) {
